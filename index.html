@@ -252,7 +252,7 @@ function say(t,cls){ const m=$('msg'); m.textContent=t; m.className=cls||''; }
 
 /* map */
 const map = L.map('map',{scrollWheelZoom:false}).setView([-1.55,-78.4],6);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
 const markers = L.layerGroup().addTo(map);
 let pinMarker = null;
 map.on('click', e => setPin(e.latlng.lat, e.latlng.lng));

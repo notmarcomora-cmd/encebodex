@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encebodex · El índice nacional del encebollado</title>
+<meta name="description" content="Cuánto cuesta un encebollado en Ecuador. Precios reportados por la gente, mediana nacional y los lugares más baratos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{
+  --ink:#12313d; --foam:#edf4f0; --broth:#f28c28; --onion:#b8326b; --cilantro:#2f7d3e; --line:#c9d8d1; --white:#fff;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--foam);color:var(--ink);font:400 1rem/1.55 var(--body)}
+:focus-visible{outline:3px solid var(--onion);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+
+/* hero */
+.hero{background:var(--broth);padding:1.25rem 0 2.5rem}
+.brand{font:800 1.1rem var(--display);letter-spacing:.01em;margin:0 0 2.5rem}
+.hero h1{margin:0;font:800 clamp(5rem,22vw,12rem)/.85 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hero .sub{margin:1rem 0 0;font-size:1.15rem;max-width:36rem}
+.tabs{display:flex;gap:.5rem;margin-top:1.75rem;flex-wrap:wrap}
+.tabs button{font:500 1rem var(--body);padding:.55rem 1.1rem;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--broth)}
+.facts{display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.75rem}
+.facts div{min-width:7rem}
+.facts b{display:block;font:800 1.7rem var(--display);font-variant-numeric:tabular-nums}
+.facts span{font-size:.9rem}
+
+section{padding:2.25rem 0 0}
+h2{font:800 1.6rem var(--display);margin:0 0 .25rem;letter-spacing:-.01em}
+.hint{margin:0 0 1rem;font-size:.95rem;opacity:.8}
+.grid{display:grid;gap:1.5rem;grid-template-columns:1fr}
+@media(min-width:900px){.grid.two{grid-template-columns:1.35fr 1fr}.grid.even{grid-template-columns:1fr 1fr}}
+
+#map{height:430px;border:2px solid var(--ink);border-radius:6px}
+.form{background:var(--white);border:2px solid var(--ink);border-radius:6px;padding:1.25rem}
+label{display:block;font-weight:700;font-size:.92rem;margin:.9rem 0 .25rem}
+label:first-of-type{margin-top:0}
+input,select{width:100%;font:400 1rem var(--body);padding:.6rem .7rem;border:2px solid var(--ink);border-radius:4px;background:var(--white);color:var(--ink)}
+.row{display:flex;gap:.75rem}.row>div{flex:1}
+.btn{font:700 1rem var(--body);padding:.7rem 1.1rem;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--white);cursor:pointer;width:100%;margin-top:1.1rem}
+.btn.ghost{background:transparent;color:var(--ink);margin-top:.5rem}
+.btn:disabled{opacity:.5;cursor:wait}
+.pinstate{font-size:.88rem;margin:.4rem 0 0}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+#msg{min-height:1.5rem;margin:.75rem 0 0;font-weight:700}
+#msg.err{color:var(--onion)}#msg.ok{color:var(--cilantro)}
+
+ol.rank,ol.cheap{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:7.5rem 1fr 3.6rem;gap:.6rem;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.rank .bar{height:.7rem;background:var(--line);border-radius:2px;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--onion)}
+.rank .v,.cheap .v{font:800 1.05rem var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.rank .n{font-size:.8rem;opacity:.7;display:block}
+.cheap li{display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.cheap .place{font-weight:700}.cheap .meta{font-size:.88rem;opacity:.75}
+.empty{padding:1rem;border:2px dashed var(--ink);border-radius:6px;background:var(--white)}
+.banner{background:var(--onion);color:#fff;padding:.6rem 1.25rem;font-weight:700;display:none}
+footer{margin-top:3rem;padding:1.5rem 0 2.5rem;border-top:2px solid var(--ink);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">Falta conectar la base de datos: pega tu URL y tu clave de Supabase en la parte superior del script de index.html.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="brand">Encebodex</p>
+    <h1 id="big" aria-live="polite">$–.––</h1>
+    <p class="sub" id="sub">Mediana nacional del encebollado. Cargando precios…</p>
+    <div class="tabs" role="group" aria-label="Tipo de porción">
+      <button type="button" data-portion="sencillo" aria-pressed="true">Sencillo</button>
+      <button type="button" data-portion="mixto" aria-pressed="false">Mixto</button>
+      <button type="button" data-portion="grande" aria-pressed="false">Grande</button>
+    </div>
+    <div class="facts">
+      <div><b id="fCount">–</b><span>precios</span></div>
+      <div><b id="fCities">–</b><span>ciudades</span></div>
+      <div><b id="fMin">–</b><span id="fMinWhere">el más barato</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="grid two" id="report">
+    <div>
+      <h2>Mapa de precios</h2>
+      <p class="hint">Toca el mapa para marcar dónde comiste. Es opcional, pero sin pin el lugar no aparece en el mapa.</p>
+      <div id="map" role="application" aria-label="Mapa de precios de encebollado en Ecuador"></div>
+    </div>
+    <div>
+      <h2>Reporta un precio</h2>
+      <p class="hint">Toma 10 segundos y no necesitas cuenta.</p>
+      <div class="form">
+        <label for="fPortion">Porción</label>
+        <select id="fPortion">
+          <option value="sencillo">Sencillo</option>
+          <option value="mixto">Mixto (con camarón u otro extra)</option>
+          <option value="grande">Grande</option>
+        </select>
+        <div class="row">
+          <div><label for="fPrice">Precio (USD)</label><input id="fPrice" type="number" inputmode="decimal" min="0.5" max="20" step="0.05" placeholder="3.50"></div>
+          <div><label for="fCity">Ciudad</label><select id="fCity"></select></div>
+        </div>
+        <label for="fPlace">Nombre del lugar</label>
+        <input id="fPlace" type="text" maxlength="80" placeholder="Ej. Cevichería La Ruta, Mercado Central">
+        <div class="hp"><label>No llenar<input id="fWebsite" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn ghost" type="button" id="btnGeo">Usar mi ubicación</button>
+        <p class="pinstate" id="pinState">Sin pin en el mapa.</p>
+        <button class="btn" type="button" id="btnSend">Publicar precio</button>
+        <p id="msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid even">
+    <div>
+      <h2>Ranking de ciudades</h2>
+      <p class="hint">Mediana por ciudad, de la más barata a la más cara. Una ciudad aparece con 3 o más precios.</p>
+      <ol class="rank" id="rank"></ol>
+    </div>
+    <div>
+      <h2>Los más baratos</h2>
+      <p class="hint"><button type="button" class="btn ghost" id="btnNear" style="width:auto;margin:0;padding:.4rem .8rem">Ordenar por cercanía</button></p>
+      <ol class="cheap" id="cheap"></ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Los datos los aporta la comunidad. Los índices usan la mediana y descartan precios fuera de lo normal.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ====== CONFIGURA ESTO ====== */
+const SUPABASE_URL = 'https://cjoxcvarifcbetcjjtkw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_BPRacTKE4UpPEv3O7pZzXA_9qs2-01Q';
+/* ============================ */
+
+const CITIES = [
+  ['Quito',-0.1807,-78.4678],['Guayaquil',-2.1894,-79.8891],['Cuenca',-2.9001,-79.0059],['Ambato',-1.2417,-78.6197],
+  ['Manta',-0.9677,-80.7089],['Portoviejo',-1.0546,-80.4545],['Machala',-3.2581,-79.9554],['Esmeraldas',0.9592,-79.6540],
+  ['Loja',-3.9931,-79.2042],['Riobamba',-1.6636,-78.6546],['Ibarra',0.3517,-78.1223],['Santo Domingo',-0.2530,-79.1754],
+  ['Latacunga',-0.9352,-78.6155],['Babahoyo',-1.8019,-79.5346],['Quevedo',-1.0225,-79.4604],['Milagro',-2.1344,-79.5870],
+  ['Salinas',-2.2142,-80.9586],['Tulcán',0.8119,-77.7173],['Azogues',-2.7397,-78.8486],['Puyo',-1.4924,-78.0024],
+  ['Tena',-0.9938,-77.8129],['Macas',-2.3087,-78.1167],['Lago Agrio',0.0847,-76.8950],['Zamora',-4.0692,-78.9567],
+  ['Guaranda',-1.5905,-79.0010],['Bahía de Caráquez',-0.5994,-80.4247],['Puerto Ayora',-0.7430,-90.3150]
+];
+const MIN_CITY = 3, COOLDOWN_MS = 20000;
+let rows = [], portion = 'sencillo', pin = null, userPos = null, sortNear = false;
+const $ = id => document.getElementById(id);
+const money = v => '$' + v.toFixed(2);
+const configured = !SUPABASE_URL.startsWith('PASTE') && !SUPABASE_KEY.startsWith('PASTE');
+const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (!configured) $('banner').style.display = 'block';
+
+function median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function cleaned(list){
+  if (list.length < 5) return list;
+  const med = median(list.map(r => +r.price));
+  return list.filter(r => r.price >= med*0.4 && r.price <= med*2.5);
+}
+function km(a,b,c,d){
+  const R=6371, rad=x=>x*Math.PI/180, dLa=rad(c-a), dLo=rad(d-b);
+  const h=Math.sin(dLa/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function el(tag, text, cls){ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+
+/* map */
+const map = L.map('map',{scrollWheelZoom:false}).setView([-1.55,-78.4],6);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+const markers = L.layerGroup().addTo(map);
+let pinMarker = null;
+map.on('click', e => setPin(e.latlng.lat, e.latlng.lng));
+function setPin(lat,lng){
+  pin = {lat:+lat.toFixed(6), lng:+lng.toFixed(6)};
+  if (pinMarker) pinMarker.remove();
+  pinMarker = L.circleMarker([lat,lng],{radius:10,color:'#12313d',weight:3,fillColor:'#f28c28',fillOpacity:1}).addTo(map);
+  $('pinState').textContent = 'Pin marcado en el mapa.';
+}
+
+/* form setup */
+CITIES.forEach(c => { const o=el('option',c[0]); o.value=c[0]; $('fCity').appendChild(o); });
+$('fCity').addEventListener('change', () => {
+  const c = CITIES.find(x => x[0] === $('fCity').value);
+  if (c && !pin) map.flyTo([c[1],c[2]],12,{duration:.8});
+});
+$('btnGeo').addEventListener('click', () => {
+  if (!navigator.geolocation) return say('Tu navegador no permite usar la ubicación.','err');
+  navigator.geolocation.getCurrentPosition(p => {
+    userPos = {lat:p.coords.latitude, lng:p.coords.longitude};
+    setPin(userPos.lat, userPos.lng); map.flyTo([userPos.lat,userPos.lng],14,{duration:.8}); render();
+  }, () => say('No pudimos obtener tu ubicación. Toca el mapa para marcar el lugar.','err'));
+});
+$('btnNear').addEventListener('click', () => {
+  if (userPos) { sortNear = !sortNear; return render(); }
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => {
+    userPos = {lat:p.coords.latitude, lng:p.coords.longitude}; sortNear = true; render();
+  }, () => say('Activa la ubicación para ordenar por cercanía.','err'));
+});
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  portion = b.dataset.portion;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x===b));
+  render();
+}));
+function say(t,cls){ const m=$('msg'); m.textContent=t; m.className=cls||''; }
+
+$('btnSend').addEventListener('click', async () => {
+  if (!sb) return say('Falta conectar la base de datos.','err');
+  if ($('fWebsite').value) return;
+  const price = parseFloat($('fPrice').value), place = $('fPlace').value.trim(), city = $('fCity').value;
+  if (!(price >= 0.5 && price <= 20)) return say('Escribe un precio entre $0.50 y $20.00.','err');
+  if (place.length < 2) return say('Escribe el nombre del lugar.','err');
+  try { const last=+localStorage.getItem('encebodex_last')||0; if (Date.now()-last < COOLDOWN_MS) return say('Espera unos segundos antes de publicar otro precio.','err'); } catch(e){}
+  $('btnSend').disabled = true;
+  const { error } = await sb.from('prices').insert({
+    price: Math.round(price*100)/100, portion: $('fPortion').value, place_name: place, city,
+    lat: pin ? pin.lat : null, lng: pin ? pin.lng : null
+  });
+  $('btnSend').disabled = false;
+  if (error) return say('No se pudo publicar el precio. Intenta de nuevo.','err');
+  try { localStorage.setItem('encebodex_last', String(Date.now())); } catch(e){}
+  say('Precio publicado. Gracias por aportar al Encebodex.','ok');
+  $('fPrice').value=''; $('fPlace').value='';
+  portion = $('fPortion').value;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.portion===portion));
+  load();
+});
+
+/* data */
+async function load(){
+  if (!sb) return render();
+  const { data, error } = await sb.from('prices').select('*').order('created_at',{ascending:false}).range(0,999);
+  if (error) { $('sub').textContent = 'No pudimos cargar los precios. Revisa la configuración de Supabase.'; return; }
+  rows = data; render();
+}
+
+function render(){
+  const cur = cleaned(rows.filter(r => r.portion === portion));
+  const med = median(cur.map(r => +r.price));
+  const label = {sencillo:'sencillo',mixto:'mixto',grande:'grande'}[portion];
+  $('big').textContent = med==null ? '$–.––' : money(med);
+  $('sub').textContent = med==null
+    ? 'Todavía no hay precios de encebollado ' + label + '. Sé el primero en reportar uno.'
+    : 'Mediana nacional del encebollado ' + label + '.';
+  const cities = new Set(cur.map(r => r.city));
+  $('fCount').textContent = cur.length;
+  $('fCities').textContent = cities.size;
+  const cheapest = [...cur].sort((a,b) => a.price-b.price)[0];
+  $('fMin').textContent = cheapest ? money(+cheapest.price) : '–';
+  $('fMinWhere').textContent = cheapest ? 'el más barato, en ' + cheapest.city : 'el más barato';
+
+  /* city ranking */
+  const by = {};
+  cur.forEach(r => (by[r.city] = by[r.city] || []).push(+r.price));
+  const ranked = Object.entries(by).filter(([,v]) => v.length >= MIN_CITY).map(([c,v]) => ({c, m:median(v), n:v.length})).sort((a,b) => a.m-b.m);
+  const rank = $('rank'); rank.replaceChildren();
+  if (!ranked.length) rank.appendChild(el('li','Aún no hay ciudades con 3 precios o más.','empty'));
+  const top = ranked.length ? ranked[ranked.length-1].m : 1;
+  ranked.forEach(x => {
+    const li = el('li'), name = el('div'), bar = el('div',null,'bar'), i = document.createElement('i');
+    name.appendChild(el('b',x.c)); name.appendChild(el('span',x.n+' precios','n'));
+    i.style.width = Math.max(8, x.m/top*100) + '%'; bar.appendChild(i);
+    li.append(name, bar, el('div',money(x.m),'v')); rank.appendChild(li);
+  });
+
+  /* cheapest list */
+  let list = [...cur];
+  if (sortNear && userPos) {
+    list.forEach(r => r._d = (r.lat!=null) ? km(userPos.lat,userPos.lng,r.lat,r.lng) : 1e9);
+    list.sort((a,b) => a._d-b._d || a.price-b.price);
+  } else list.sort((a,b) => a.price-b.price);
+  $('btnNear').textContent = (sortNear && userPos) ? 'Ordenar por precio' : 'Ordenar por cercanía';
+  const ch = $('cheap'); ch.replaceChildren();
+  if (!list.length) ch.appendChild(el('li','Sin precios todavía.','empty'));
+  list.slice(0,10).forEach(r => {
+    const li = el('li'), left = el('div');
+    left.appendChild(el('div', r.place_name, 'place'));
+    let meta = r.city; if (sortNear && userPos && r._d < 1e9) meta += ', a ' + r._d.toFixed(1) + ' km';
+    left.appendChild(el('div', meta, 'meta'));
+    li.append(left, el('div', money(+r.price), 'v')); ch.appendChild(li);
+  });
+
+  /* map markers */
+  markers.clearLayers();
+  const lo = cheapest ? +cheapest.price : 0, hi = cur.length ? Math.max(...cur.map(r => +r.price)) : 1;
+  cur.filter(r => r.lat!=null && r.lng!=null).forEach(r => {
+    const t = hi===lo ? 0 : (r.price-lo)/(hi-lo);
+    const color = t < .34 ? '#2f7d3e' : t < .67 ? '#f28c28' : '#b8326b';
+    const m = L.circleMarker([r.lat,r.lng],{radius:8,color:'#12313d',weight:2,fillColor:color,fillOpacity:.95});
+    const box = el('div'); box.appendChild(el('b', r.place_name)); box.appendChild(el('div', r.city + ': ' + money(+r.price)));
+    m.bindPopup(box); markers.addLayer(m);
+  });
+}
+
+render(); load();
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--
 h2{font:500 1.35rem var(--serif);margin:0 0 .3rem}
 .hint{margin:0 0 1rem;font-size:.93rem;color:var(--mute)}
 #map{height:440px;border:1px solid var(--rule);border-radius:2px;background:#e9edf2}
+#map .leaflet-tile-pane{filter:grayscale(.9) contrast(.92) brightness(1.04)}
 
 .form{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1.25rem}
 label{display:block;font-weight:500;font-size:.9rem;margin:.95rem 0 .3rem}
@@ -130,7 +131,7 @@ footer{margin-top:3rem;padding:1.25rem 0 2.5rem;border-top:1px solid var(--rule)
         <option value="grande">Grande</option>
       </select>
       <div class="row">
-        <div><label for="fPrice">Precio (USD)</label><input id=<input id="fPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="3.50 o 3,50">
+        <div><label for="fPrice">Precio (USD)</label><input id="fPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="3.50 o 3,50"></div>
       </div>
       <label for="fCity">Cantón o ciudad</label>
       <div class="combo">

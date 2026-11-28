@@ -46,6 +46,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--
 h2{font:500 1.35rem var(--serif);margin:0 0 .3rem}
 .hint{margin:0 0 1rem;font-size:.93rem;color:var(--mute)}
 #map{height:440px;border:1px solid var(--rule);border-radius:2px;background:#e9edf2}
+#map .leaflet-tile-pane{filter:grayscale(.9) contrast(.92) brightness(1.04)}
 
 .form{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1.25rem}
 label{display:block;font-weight:500;font-size:.9rem;margin:.95rem 0 .3rem}
@@ -130,7 +131,7 @@ footer{margin-top:3rem;padding:1.25rem 0 2.5rem;border-top:1px solid var(--rule)
         <option value="grande">Grande</option>
       </select>
       <div class="row">
-        <div><label for="fPrice">Precio (USD)</label><input id="fPrice" type="number" inputmode="decimal" min="0.5" max="20" step="0.05" placeholder="3.50"></div>
+        <div><label for="fPrice">Precio (USD)</label><input id="fPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="3.50 o 3,50"></div>
       </div>
       <label for="fCity">Cantón o ciudad</label>
       <div class="combo">
@@ -252,7 +253,7 @@ function say(t,cls){ const m=$('msg'); m.textContent=t; m.className=cls||''; }
 
 /* map */
 const map = L.map('map',{scrollWheelZoom:false}).setView([-1.55,-78.4],6);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
 const markers = L.layerGroup().addTo(map);
 let pinMarker = null;
 map.on('click', e => setPin(e.latlng.lat, e.latlng.lng));
@@ -328,7 +329,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 $('btnSend').addEventListener('click', async () => {
   if (!sb) return say('Falta conectar la base de datos.','err');
   if ($('fWebsite').value) return;
-  const price = parseFloat($('fPrice').value), place = $('fPlace').value.trim();
+  const price = parseFloat($('fPrice').value.replace(/[^0-9.,]/g,'').replace(',', '.')), place = $('fPlace').value.trim();
   if (!(price >= 0.5 && price <= 20)) return say('Escribe un precio entre $0.50 y $20.00.','err');
   if (!city) return say('Elige un cantón de la lista.','err');
   if (place.length < 2) return say('Escribe el nombre del lugar.','err');

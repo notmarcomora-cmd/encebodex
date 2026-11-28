@@ -130,7 +130,7 @@ footer{margin-top:3rem;padding:1.25rem 0 2.5rem;border-top:1px solid var(--rule)
         <option value="grande">Grande</option>
       </select>
       <div class="row">
-        <div><label for="fPrice">Precio (USD)</label><input id="fPrice" type="number" inputmode="decimal" min="0.5" max="20" step="0.05" placeholder="3.50"></div>
+        <div><label for="fPrice">Precio (USD)</label><input id=<input id="fPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="3.50 o 3,50">
       </div>
       <label for="fCity">Cantón o ciudad</label>
       <div class="combo">
@@ -328,7 +328,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 $('btnSend').addEventListener('click', async () => {
   if (!sb) return say('Falta conectar la base de datos.','err');
   if ($('fWebsite').value) return;
-  const price = parseFloat($('fPrice').value), place = $('fPlace').value.trim();
+  const price = parseFloat($('fPrice').value.replace(/[^0-9.,]/g,'').replace(',', '.')), place = $('fPlace').value.trim();
   if (!(price >= 0.5 && price <= 20)) return say('Escribe un precio entre $0.50 y $20.00.','err');
   if (!city) return say('Elige un cantón de la lista.','err');
   if (place.length < 2) return say('Escribe el nombre del lugar.','err');
